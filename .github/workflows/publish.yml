@@ -3,9 +3,9 @@ name: Publish daily photo
 on:
   schedule:
     - cron: "17 6 * * *"
-  workflow_dispach:
+  workflow_dispatch:
 
-permission:
+permissions:
   contents: read
   pages: write
   id-token: write
@@ -16,34 +16,33 @@ concurrency:
 
 jobs:
   publish:
-  runs-on: ubuntu-latest
-  environment:
-    name: github-pages
-    url: ${{ steps.deployment.outputs.page_ulr }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
-  steps:
-    - uses: actions/checkout@v4
+    steps:
+      - uses: actions/checkout@v4
 
-    - name: Choose a random photo
-      run:
-        python - <<'PY'
-        from pathlib import Path
-        import random
-        import shutil
+      - name: Choose a random photo
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import random
+          import shutil
 
-        photos = list(Path("img/cat").glob("*.jpg"))
-        if not photos:
-          raise SystemExit("No .jpg files in image path
+          photos = list(Path("img/cat").glob("*.jpg"))
+          if not photos:
+              raise SystemExit("No .jpg files found in img/cat")
 
-        chosen = random.choice(photos)
-        shutil.copyfile(chosen, "latest.jpg")
-        print(f"Selected: {chosen.name}
-        PY
+          chosen = random.choice(photos)
+          shutil.copyfile(chosen, "latest.jpg")
+          print(f"Selected: {chosen.name}")
+          PY
 
-    - uses: action/upload-pages-artifact@v3
-      with:
-        path: .
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
 
-    - id: deployment
-      uses: actions/deploy-pages@v4
-  
+      - id: deployment
+        uses: actions/deploy-pages@v4
