@@ -1,0 +1,49 @@
+name: Publish daily photo
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispach:
+
+permission:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+  runs-on: ubuntu-latest
+  environment:
+    name: github-pages
+    url: ${{ steps.deployment.outputs.page_ulr }}
+
+  steps:
+    - uses: actions/checkout@v4
+
+    - name: Choose a random photo
+      run:
+        python - <<'PY'
+        from pathlib import Path
+        import random
+        import shutil
+
+        photos = list(Path("img/cat").glob("*.jpg"))
+        if not photos:
+          raise SystemExit("No .jpg files in image path
+
+        chosen = random.choice(photos)
+        shutil.copyfile(chosen, "latest.jpg")
+        print(f"Selected: {chosen.name}
+        PY
+
+    - uses: action/upload-pages-artifact@v3
+      with:
+        path: .
+
+    - id: deployment
+      uses: actions/deploy-pages@v4
+  
