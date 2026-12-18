@@ -30,10 +30,34 @@ jobs:
           from pathlib import Path
           import random
           import shutil
+          import time
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
 
           photos = list(Path("img/cat").glob("*.jpg"))
           if not photos:
               raise SystemExit("No .jpg files found in img/cat")
+
+          previous_image_url = (
+              "https://sigurdvie.github.io/SigurdVie/latest.jpg"
+              f"?cache_bust={time.time_ns()}"
+          )
+          try:
+              with urlopen(previous_image_url, timeout=15) as response:
+                  previous_image = response.read()
+          except HTTPError as error:
+              if error.code != 404:
+                  raise
+              previous_image = None
+
+          photos = [
+              photo for photo in photos if photo.read_bytes() != previous_image
+          ]
+          if not photos:
+              raise SystemExit(
+                  "No .jpg files different from the currently displayed image "
+                  "found in img/cat"
+              )
 
           chosen = random.choice(photos)
           shutil.copyfile(chosen, "latest.jpg")
