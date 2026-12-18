@@ -1,6 +1,6 @@
 ## Hello! 👋
 
-My name is Sigurd, i usually go by the online alias of "MrCenny".
+My name is Sigurd!
 
 I am mostly here on GitHub to learn new stuff, and refine my coding knowledge.
 
